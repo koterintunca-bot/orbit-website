@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus together · Orbit</title>
+<meta name="description" content="A friend invited you to focus together in Orbit.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .invite { display: flex; flex-direction: column; gap: 18px; }
+  .code { font: 600 1.05rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; word-break: break-all; padding: 14px 16px; border-radius: 14px; background: var(--surface, rgba(127,127,127,0.12)); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 20px; border-radius: 14px; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; font-size: 1rem; }
+  .btn.primary { background: #B8621B; color: #fff; }
+  .btn.quiet { background: rgba(127,127,127,0.16); color: inherit; }
+  .steps li { margin: 6px 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="narrow">
+  <header class="top">
+    <a class="brand" href="/"><img src="/img/mark.svg" alt="">Orbit</a>
+    <nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a></nav>
+  </header>
+  <main class="page invite">
+    <h1>Focus together</h1>
+    <p>A friend invited you to focus together in Orbit: each on your own phone, with the same clock and breaks together. No video, no chat, just a wave.</p>
+
+    <div id="has-code" class="invite">
+      <p><strong>Your invite code</strong></p>
+      <div class="code" id="code"></div>
+      <div class="actions">
+        <a class="btn primary" id="open" href="#">Open in Orbit</a>
+        <button class="btn quiet" id="copy" type="button">Copy the code</button>
+      </div>
+      <ol class="steps">
+        <li>Have Orbit on your iPhone? Tap <strong>Open in Orbit</strong>.</li>
+        <li>If that doesn't open it: copy the code, open Orbit, go to <strong>Settings → Connections → Focus friends</strong> and paste it under “Got an invite?”.</li>
+      </ol>
+      <p class="soon">Orbit is coming soon to the App Store.</p>
+      <p style="font-size:0.9rem;opacity:0.75">The invite works once and stops after 14 days. Your code never reaches our server through this page: it stays in your browser.</p>
+    </div>
+
+    <div id="no-code" class="hidden">
+      <p>This link is missing its invite code. Ask your friend to send the whole message again.</p>
+    </div>
+  </main>
+</div>
+<script>
+  // The code lives after "#", which browsers never send to any server.
+  const raw = decodeURIComponent(location.hash.slice(1)).trim();
+  const ok = /^([0-9A-Za-z]{4}-){7}[0-9A-Za-z]{4}$/.test(raw);
+  if (!ok) {
+    document.getElementById('has-code').classList.add('hidden');
+    document.getElementById('no-code').classList.remove('hidden');
+  } else {
+    const code = raw.toUpperCase();
+    document.getElementById('code').textContent = code;
+    document.getElementById('open').href = 'orbit://together?invite=' + encodeURIComponent(code);
+    const btn = document.getElementById('copy');
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Select the code above'; }
+      setTimeout(() => (btn.textContent = 'Copy the code'), 2000);
+    });
+  }
+</script>
+</body>
+</html>
